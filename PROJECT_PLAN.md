@@ -479,25 +479,29 @@ Legend: S1 = Student 1, S2 = Student 2, Both = shared.
 
 ### Phase 6 — Console Menu and Integration
 
-- [ ] **T6.1 — main.py** · S1 · Depends: T5.1–T5.5
+- [x] **T6.1 — main.py** · S1 · Depends: T5.1–T5.5
   Menu from Section 7, input reading, calls to modules, `ValueError` handling, connection closed on exit.
   *Accept:* Every menu item works end-to-end; bad input never crashes the program. *Size:* see D1.
-  *Status 2026-12-03:* `main.py` written (108 lines, approved to go slightly above 80–100). **Full integration test not possible yet**: `core/database.py`, `guests.py`, and `reservations.py` (Student 2, T4.1/T5.4/T5.5) are still empty, so the real `main.py` stops with `ImportError: get_connection`. Partial test done in a scratchpad copy with temporary stubs for Student 2's files: menu items 1–7 and 15–17 work against MySQL; items 8–14 pass the correct argument types to the interfaces in Section 7; invalid numbers, dates, decimals (incl. `NaN`) and menu choices show a message without crashing; connection is closed on exit, on connection failure the program ends cleanly, and the connection is also closed on Ctrl+C/Ctrl+D. Not marked done until the full test with Student 2's modules passes.
-- [ ] **T6.2 — Merge and integrate** · Both · Depends: T6.1
+  *Verified 2026-12-03:* Full integration test passed after both branches were merged: all 17 menu items work end-to-end against a fresh `schema.sql` + `seed.sql`; bad input never crashes the program; connection is closed on exit. `main.py` is 120 lines after T7.3 (empty-field checks).
+- [x] **T6.2 — Merge and integrate** · Both · Depends: T6.1
   Pull requests from both feature branches into `main`, review each other's code.
   *Accept:* `main` runs the full app from a fresh `schema.sql` + `seed.sql`.
+  *Verified 2026-12-03:* PR #1 and PR #2 merged into `main` without conflicts; no missing files; all `main.py` calls match the Section 7 interfaces; full app runs from a fresh `schema.sql` + `seed.sql`.
 
 ### Phase 7 — Basic Testing and Bug Fixes
 
-- [ ] **T7.1 — tests/test_basic.py** · Both · Depends: T6.2
+- [x] **T7.1 — tests/test_basic.py** · Both · Depends: T6.2
   Plain `assert`-based script (no framework) run against freshly seeded data, covering the business-rule scenarios that are easy to automate: overlap, cancelled not blocking, same-day start, maintenance, payment over limit, remaining balance.
   Run from the project root with `python -m tests.test_basic` (D10).
   *Accept:* `python -m tests.test_basic` prints all checks passed. *Size:* 30–50.
-- [ ] **T7.2 — Manual test checklist** · Both · Depends: T6.2
+  *Verified 2026-12-03:* 52 lines, 14 asserts (invalid dates, overlap, same-day start, cancelled not blocking, maintenance, balances 0/partial/unknown, over-balance payment, cancelled payment, valid payment). Prints "All checks passed." on fresh data; stops with a clear message if the data is not fresh. A deliberately broken overlap check made the test fail, as expected. **Run it only on a fresh or test database: it adds rows.**
+- [x] **T7.2 — Manual test checklist** · Both · Depends: T6.2
   Run the remaining scenarios from Section 14 by hand through the menu and note results.
   *Accept:* Every scenario in Section 14 marked passed.
-- [ ] **T7.3 — Bug fixes** · Owner of the file · Depends: T7.1, T7.2
+  *Verified 2026-12-03:* All Section 14 scenarios passed through the menu on a temporary database (inputs given by script, not typed by hand): connection, wrong password, adding/listing, updating price/status/guest, FK violation (room with type 99; payment for reservation 9999), invalid menu input, invalid numbers and dates.
+- [x] **T7.3 — Bug fixes** · Owner of the file · Depends: T7.1, T7.2
   *Accept:* All found bugs fixed and retested.
+  *Verified 2026-12-03:* Fixed and retested D12–D14 (Section 15). All earlier tests re-run and passed.
 
 ### Phase 8 — Report and Demonstration
 
@@ -571,6 +575,9 @@ These were found while writing the plan. D1–D8, D10 and D11 were approved by S
 | **D9** | Course PDF and existing repository were not available when this plan was written. | Verify Section 11.1 against the PDF and adjust the structure to the real repository in T1.1. | Verified (2026-12-03): Section 11.1 and the submission requirements match the PDF; repository structure created in T1.2 |
 | **D10** | `python tests/test_basic.py` cannot import `modules`, because Python only searches the `tests/` folder. | Run tests from the project root with `python -m tests.test_basic`. | Approved by Student 1 |
 | **D11** | In the menu, "Search guests" was item 17, separated from the other guest items. | Reorder the menu so related operations are grouped (rooms 1–7, guests 8–11, reservations 12–14, payments 15–17). | Approved by Student 1 |
+| **D12** | `get_connection()` connected without a database when `DB_NAME` was missing, and the default isolation level (REPEATABLE READ) kept an old snapshot, so changes made in MySQL Workbench were not visible until the app committed. | `core/database.py`: stop with a clear message if `DB_NAME` is missing; show the real error on connection failure; set `SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED` after connecting (commit/rollback logic unchanged). | Fixed (T7.3) |
+| **D13** | Required text fields (type name, room number, first/last name, phone) could be saved as empty strings; `NOT NULL` does not block `''`. | Check for empty values in `main.py` before calling the module. | Fixed (T7.3) |
+| **D14** | `guests.py` and `reservations.py` printed "Could not ..." and hid the database error. | Use the standard `print("Database error:", error)`; keep the clear duplicate-email message. | Fixed (T7.3) |
 
 ---
 
