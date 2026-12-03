@@ -30,7 +30,10 @@ def main():
                     type_name = input("Type name: ").strip()
                     capacity = int(input("Capacity: "))
                     price = Decimal(input("Price per night: "))
-                    room_types.add_room_type(conn, type_name, capacity, price)
+                    if type_name == "":
+                        print("Type name cannot be empty.")
+                    else:
+                        room_types.add_room_type(conn, type_name, capacity, price)
                 elif choice == "2":
                     room_types.list_room_types(conn)
                 elif choice == "3":
@@ -41,7 +44,10 @@ def main():
                     room_number = input("Room number: ").strip()
                     type_id = int(input("Room type ID: "))
                     floor = int(input("Floor: "))
-                    rooms.add_room(conn, room_number, type_id, floor)
+                    if room_number == "":
+                        print("Room number cannot be empty.")
+                    else:
+                        rooms.add_room(conn, room_number, type_id, floor)
                 elif choice == "5":
                     rooms.list_rooms(conn)
                 elif choice == "6":
@@ -57,7 +63,10 @@ def main():
                     last_name = input("Last name: ").strip()
                     email = input("Email (leave empty if none): ").strip()
                     phone = input("Phone: ").strip()
-                    guests.add_guest(conn, first_name, last_name, email, phone)
+                    if first_name == "" or last_name == "" or phone == "":
+                        print("First name, last name and phone cannot be empty.")
+                    else:
+                        guests.add_guest(conn, first_name, last_name, email, phone)
                 elif choice == "9":
                     guests.list_guests(conn)
                 elif choice == "10":
@@ -67,7 +76,10 @@ def main():
                     guest_id = int(input("Guest ID: "))
                     email = input("New email (leave empty if none): ").strip()
                     phone = input("New phone: ").strip()
-                    guests.update_guest(conn, guest_id, email, phone)
+                    if phone == "":
+                        print("Phone cannot be empty.")
+                    else:
+                        guests.update_guest(conn, guest_id, email, phone)
                 elif choice == "12":
                     guest_id = int(input("Guest ID: "))
                     room_id = int(input("Room ID: "))

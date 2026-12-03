@@ -56,9 +56,9 @@ def create_reservation(conn, guest_id, room_id, check_in, check_out):
         )
         conn.commit()
         print(f"Reservation created. Total price: {total_price:.2f}")
-    except mysql.connector.Error:
+    except mysql.connector.Error as error:
         conn.rollback()
-        print("Could not create reservation.")
+        print("Database error:", error)
     finally:
         if cursor is not None:
             cursor.close()
@@ -82,8 +82,8 @@ def list_reservations(conn):
         for reservation_id, first_name, last_name, room_number, check_in, check_out, status, total in rows:
             print(f"{reservation_id} | {first_name} {last_name} | {room_number} | "
                   f"{check_in} | {check_out} | {status} | {total:.2f}")
-    except mysql.connector.Error:
-        print("Could not list reservations.")
+    except mysql.connector.Error as error:
+        print("Database error:", error)
     finally:
         if cursor is not None:
             cursor.close()
@@ -102,9 +102,9 @@ def cancel_reservation(conn, reservation_id):
         cursor.execute("UPDATE reservations SET status = 'Cancelled' WHERE reservation_id = %s", (reservation_id,))
         conn.commit()
         print("Reservation cancelled.")
-    except mysql.connector.Error:
+    except mysql.connector.Error as error:
         conn.rollback()
-        print("Could not cancel reservation.")
+        print("Database error:", error)
     finally:
         if cursor is not None:
             cursor.close()

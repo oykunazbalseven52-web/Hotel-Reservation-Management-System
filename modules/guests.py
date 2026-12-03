@@ -21,7 +21,7 @@ def add_guest(conn, first_name, last_name, email, phone):
     except mysql.connector.Error as error:
         conn.rollback()
         duplicate = error.errno == errorcode.ER_DUP_ENTRY
-        print("A guest with this email already exists." if duplicate else "Could not add guest.")
+        print("A guest with this email already exists." if duplicate else f"Database error: {error}")
     finally:
         if cursor is not None:
             cursor.close()
@@ -32,8 +32,8 @@ def list_guests(conn):
         cursor = conn.cursor()
         cursor.execute("SELECT guest_id, first_name, last_name, email, phone FROM guests ORDER BY guest_id")
         _show_guests(cursor)
-    except mysql.connector.Error:
-        print("Could not list guests.")
+    except mysql.connector.Error as error:
+        print("Database error:", error)
     finally:
         if cursor is not None:
             cursor.close()
@@ -47,8 +47,8 @@ def search_guests(conn, keyword):
                  WHERE first_name LIKE %s OR last_name LIKE %s ORDER BY guest_id"""
         cursor.execute(sql, (pattern, pattern))
         _show_guests(cursor)
-    except mysql.connector.Error:
-        print("Could not search guests.")
+    except mysql.connector.Error as error:
+        print("Database error:", error)
     finally:
         if cursor is not None:
             cursor.close()
@@ -68,7 +68,7 @@ def update_guest(conn, guest_id, email, phone):
     except mysql.connector.Error as error:
         conn.rollback()
         duplicate = error.errno == errorcode.ER_DUP_ENTRY
-        print("A guest with this email already exists." if duplicate else "Could not update guest.")
+        print("A guest with this email already exists." if duplicate else f"Database error: {error}")
     finally:
         if cursor is not None:
             cursor.close()
