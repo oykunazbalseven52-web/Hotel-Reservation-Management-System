@@ -463,12 +463,15 @@ Legend: S1 = Student 1, S2 = Student 2, Both = shared.
 
 ### Phase 5 — Independent Module Development
 
-- [ ] **T5.1 — room_types.py** · S1 · Depends: T4.1
+- [x] **T5.1 — room_types.py** · S1 · Depends: T4.1
   *Accept:* Add/list/update price work; non-positive price shows an error; old reservation totals unchanged after a price update. *Size:* 25–35.
-- [ ] **T5.2 — rooms.py (incl. availability search)** · S1 · Depends: T4.1
+  *Verified 2026-12-03:* 45 lines (approved by Student 1; extra lines = "room type not found" check). Tested end-to-end with `mysql-connector-python` on MySQL 8.0.33 against fresh schema + seed.
+- [x] **T5.2 — rooms.py (incl. availability search)** · S1 · Depends: T4.1
   *Accept:* Add/list/update status work; search excludes Maintenance rooms and rooms with overlapping Confirmed reservations; Cancelled reservations and same-day check-out do not block. *Size:* 40–50.
-- [ ] **T5.3 — payments.py (incl. balance)** · S1 · Depends: T4.1
+  *Verified 2026-12-03:* All acceptance scenarios passed end-to-end. 68 lines (approved by Student 1; extra lines = try/except/finally in four functions, readable search query, "not found" and date checks).
+- [x] **T5.3 — payments.py (incl. balance)** · S1 · Depends: T4.1
   *Accept:* Payment recorded and listed; amount above remaining balance rejected; non-existing reservation rejected; balance correct with zero, partial, and full payments. *Size:* 35–45.
+  *Verified 2026-12-03:* 58 lines (target is not strict, per Student 1). Tested end-to-end: not found, Cancelled (D3), over-balance, zero/negative amount, wrong method rejected; partial and exact full payments accepted; balances correct.
 - [ ] **T5.4 — guests.py** · S2 · Depends: T4.1
   *Accept:* Add/list/search/update work; duplicate email shows a clear error; search uses a parameterized `LIKE`. *Size:* 35–45.
 - [ ] **T5.5 — reservations.py** · S2 · Depends: T4.1
@@ -479,6 +482,7 @@ Legend: S1 = Student 1, S2 = Student 2, Both = shared.
 - [ ] **T6.1 — main.py** · S1 · Depends: T5.1–T5.5
   Menu from Section 7, input reading, calls to modules, `ValueError` handling, connection closed on exit.
   *Accept:* Every menu item works end-to-end; bad input never crashes the program. *Size:* see D1.
+  *Status 2026-12-03:* `main.py` written (108 lines, approved to go slightly above 80–100). **Full integration test not possible yet**: `core/database.py`, `guests.py`, and `reservations.py` (Student 2, T4.1/T5.4/T5.5) are still empty, so the real `main.py` stops with `ImportError: get_connection`. Partial test done in a scratchpad copy with temporary stubs for Student 2's files: menu items 1–7 and 15–17 work against MySQL; items 8–14 pass the correct argument types to the interfaces in Section 7; invalid numbers, dates, decimals (incl. `NaN`) and menu choices show a message without crashing; connection is closed on exit, on connection failure the program ends cleanly, and the connection is also closed on Ctrl+C/Ctrl+D. Not marked done until the full test with Student 2's modules passes.
 - [ ] **T6.2 — Merge and integrate** · Both · Depends: T6.1
   Pull requests from both feature branches into `main`, review each other's code.
   *Accept:* `main` runs the full app from a fresh `schema.sql` + `seed.sql`.
