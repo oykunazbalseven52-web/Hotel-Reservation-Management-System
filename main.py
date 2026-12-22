@@ -3,8 +3,7 @@ from tkinter import ttk, messagebox
 
 from core.database import get_connection
 from gui.room_tabs import build_room_types_tab, build_rooms_tab
-
-PLACEHOLDER_TABS = ["Guests", "Reservations", "Payments", "Reports"]
+from gui.payment_tab import build_payment_tab
 
 
 def main():
@@ -21,8 +20,10 @@ def main():
     notebook.pack(fill="both", expand=True)
     build_room_types_tab(notebook, conn)
     build_rooms_tab(notebook, conn)
-    for name in PLACEHOLDER_TABS:
-        notebook.add(ttk.Frame(notebook), text=name)
+    notebook.add(ttk.Frame(notebook), text="Guests")
+    notebook.add(ttk.Frame(notebook), text="Reservations")
+    build_payment_tab(notebook, conn)
+    notebook.add(ttk.Frame(notebook), text="Reports")
 
     def on_close():
         conn.close()
