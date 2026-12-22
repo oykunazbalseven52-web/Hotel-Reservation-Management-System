@@ -5,6 +5,13 @@ from gui.widgets import fill_table, make_field, make_table, selected_id
 from modules import reservations
 
 
+def show_message(message, success):
+    if message.startswith(success):
+        messagebox.showinfo("Reservations", message)
+    else:
+        messagebox.showerror("Reservations", message)
+
+
 def build_reservation_tab(notebook, conn):
     tab = ttk.Frame(notebook, padding=10)
     notebook.add(tab, text="Reservations")
@@ -12,8 +19,8 @@ def build_reservation_tab(notebook, conn):
     form.pack(fill="x")
     guest_id = make_field(form, "Guest ID", 0)
     room_id = make_field(form, "Room ID", 1)
-    check_in = make_field(form, "Check-in", 2)
-    check_out = make_field(form, "Check-out", 3)
+    check_in = make_field(form, "Check-in (YYYY-MM-DD)", 2)
+    check_out = make_field(form, "Check-out (YYYY-MM-DD)", 3)
     ttk.Label(form, text="Status filter").grid(row=4, column=0, sticky="w")
     status = ttk.Combobox(form, values=("All", "Confirmed", "Cancelled"), state="readonly")
     status.grid(row=4, column=1, sticky="ew")
@@ -51,7 +58,7 @@ def build_reservation_tab(notebook, conn):
             return
 
         message = reservations.create_reservation(conn, guest, room, start, end)
-        messagebox.showinfo("Reservations", message)
+        show_message(message, "Reservation created.")
         load()
 
     def cancel():
@@ -59,7 +66,7 @@ def build_reservation_tab(notebook, conn):
         if reservation_id is None:
             messagebox.showerror("Reservations", "Please select a row.")
             return
-        messagebox.showinfo("Reservations", reservations.cancel_reservation(conn, reservation_id))
+        show_message(reservations.cancel_reservation(conn, reservation_id), "Reservation cancelled.")
         load()
 
     buttons = ttk.Frame(tab)

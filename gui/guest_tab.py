@@ -4,6 +4,13 @@ from gui.widgets import fill_table, make_field, make_table, selected_id
 from modules import guests
 
 
+def show_message(message, success):
+    if message == success:
+        messagebox.showinfo("Guests", message)
+    else:
+        messagebox.showerror("Guests", message)
+
+
 def build_guest_tab(notebook, conn):
     tab = ttk.Frame(notebook, padding=10)
     notebook.add(tab, text="Guests")
@@ -26,7 +33,7 @@ def build_guest_tab(notebook, conn):
             messagebox.showerror("Required fields", "First name, last name and phone are required.")
             return
         message = guests.add_guest(conn, first, last, email.get().strip(), number)
-        messagebox.showinfo("Guests", message)
+        show_message(message, "Guest added.")
         load()
 
     def selected_guest():
@@ -44,7 +51,7 @@ def build_guest_tab(notebook, conn):
             messagebox.showerror("Required fields", "Phone is required.")
             return
         message = guests.update_guest(conn, guest_id, email.get().strip(), number)
-        messagebox.showinfo("Guests", message)
+        show_message(message, "Guest updated.")
         load()
 
     def delete():
@@ -52,7 +59,7 @@ def build_guest_tab(notebook, conn):
         if guest_id is None:
             return
         if messagebox.askyesno("Delete guest", "Delete the selected guest?"):
-            messagebox.showinfo("Guests", guests.delete_guest(conn, guest_id))
+            show_message(guests.delete_guest(conn, guest_id), "Guest deleted.")
             load()
 
     def search():
